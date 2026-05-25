@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Book your Agen Scent session — a custom fragrance workshop in Ulaanbaatar. Reserve your 45–60 minute guided perfumery experience.">
+  <title>Book a Session — AGEN SCENT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=DM+Sans:opsz,wght@9..40,300;9..40,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    /* Page-specific overrides */
+    body { background-color: var(--color-bg); }
+
+    /* Aliases so slot CSS uses the existing design-system variables */
+    :root {
+      --border: var(--color-border);
+      --white:  var(--color-white);
+      --text:   var(--color-text);
+      --accent: var(--color-accent);
+      --muted:  var(--color-text-muted);
+      --bg:     var(--color-bg);
+    }
+
+    /* ---- Slot availability grid ---- */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .slot {
+      border: 1px solid var(--border); padding: 16px 12px;
+      cursor: pointer; background: var(--white); text-align: center;
+      transition: all 0.25s;
+    }
+    .slot:hover:not(.slot-full) { border-color: var(--text); }
+    .slot.selected { background: var(--text); border-color: var(--text); }
+    .slot.selected .slot-time,
+    .slot.selected .slot-seats { color: var(--white); }
+    .slot.selected .slot-status { color: rgba(255,255,255,0.6); }
+    .slot.selected .seat-dot { background: rgba(255,255,255,0.2); }
+    .slot.selected .seat-dot.taken { background: rgba(255,255,255,0.85); }
+    .slot-full { opacity: 0.4; cursor: not-allowed; background: var(--bg); }
+    .slot-time {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; font-weight: 300; margin-bottom: 6px;
+    }
+    .slot-status {
+      font-size: 10px; letter-spacing: 0.12em;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .status-available { color: #2D6A4F; }
+    .status-filling   { color: #B5883A; }
+    .status-full      { color: #8B2020; }
+    .seat-dots {
+      display: flex; gap: 4px; justify-content: center;
+      flex-wrap: wrap; margin-bottom: 6px;
+    }
+    .seat-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--border); transition: background 0.2s;
+    }
+    .seat-dot.taken { background: var(--accent); }
+    .slot-seats { font-size: 10px; letter-spacing: 0.08em; color: var(--muted); }
+    .slot-legend {
+      display: flex; gap: 20px; flex-wrap: wrap; margin-top: 8px;
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav class="navbar" id="navbar">
+    <div class="container navbar__inner">
+      <a href="index.html" class="navbar__brand">Agen Scent</a>
+      <ul class="navbar__links">
+        <li><a href="experience.html">Experience</a></li>
+        <li><a href="book.html">Book</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <button class="navbar__hamburger" id="menuToggle" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu__close" id="menuClose" aria-label="Close menu">&#215;</button>
+    <nav class="mobile-menu__nav">
+      <a href="experience.html">Experience</a>
+      <a href="book.html">Book</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+
+
+  <!-- ============================================
+       BOOK HERO
+       ============================================ -->
+  <div class="book-hero">
+    <div class="container">
+      <span class="book-hero__label label-caps stagger-item" style="animation-delay: 0s;">Reserve</span>
+      <h1 class="book-hero__heading display stagger-item" style="animation-delay: 0.25s;">
+        Book a Session.
+      </h1>
+      <p class="book-hero__sub stagger-item" style="animation-delay: 0.5s;">
+        We will confirm your booking via phone within 2 hours.
+        No advance payment required.
+      </p>
+    </div>
+  </div>
+
+
+  <!-- ============================================
+       BOOKING FORM
+       ============================================ -->
+  <div class="booking-form-wrap">
+    <div class="container">
+      <form class="booking-form" id="bookingForm" novalidate>
+
+        <!-- Full Name -->
+        <div class="form-field reveal">
+          <label class="form-field__label label-caps" for="name">Full Name</label>
+          <input
+            class="form-field__input"
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Your full name"
+            autocomplete="name"
+            required
+          >
+        </div>
+
+        <!-- Phone Number -->
+        <div class="form-field reveal">
+          <label class="form-field__label label-caps" for="phone">Phone Number</label>
+          <input
+            class="form-field__input"
+            type="tel"
+            id="phone"
+            name="phone"
+            placeholder="9999 9999"
+            autocomplete="tel"
+            required
+          >
+        </div>
+
+        <!-- Date -->
+        <div class="form-field reveal">
+          <label class="form-field__label label-caps" for="date">Preferred Date</label>
+          <input
+            class="form-field__input"
+            type="date"
+            id="date"
+            name="date"
+            required
+          >
+        </div>
+
+        <!-- Preferred Time -->
+        <div class="form-field reveal">
+          <span class="form-field__label label-caps">Preferred Time</span>
+          <div class="slots-grid" id="slotsGrid"></div>
+          <div class="slot-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#2D6A4F;"></div> Available
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#B5883A;"></div> Filling up
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:#8B2020;"></div> Full
+            </div>
+          </div>
+          <input type="hidden" name="time" id="timeValue">
+        </div>
+
+        <!-- Number of People -->
+        <div class="form-field reveal">
+          <span class="form-field__label label-caps">Number of People</span>
+          <div class="toggle-group" data-name="people" role="group" aria-label="Number of people">
+            <button type="button" class="toggle-btn" data-value="1">1</button>
+            <button type="button" class="toggle-btn" data-value="2">2</button>
+            <button type="button" class="toggle-btn" data-value="3">3</button>
+            <button type="button" class="toggle-btn" data-value="4">4</button>
+            <button type="button" class="toggle-btn" data-value="5+">5+</button>
+          </div>
+          <input type="hidden" name="people" id="peopleValue">
+        </div>
+
+        <!-- Submit -->
+        <div class="form-submit reveal">
+          <button type="submit" class="btn--submit">Confirm Booking</button>
+          <p class="form-note">We will confirm your booking via phone within 2 hours.</p>
+        </div>
+
+      </form>
+
+      <!-- Payment Note -->
+      <div class="payment-note reveal">
+        <span class="payment-note__label label-caps">Payment</span>
+        <p class="payment-note__text">
+          Payment is completed in-studio on the day of your session.
+          No advance payment required. We accept cash and QPay.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__main">
+        <a href="index.html" class="footer__brand">Agen Scent</a>
+        <nav class="footer__nav">
+          <a href="experience.html">Experience</a>
+          <a href="book.html">Book</a>
+          <a href="gallery.html">Gallery</a>
+          <a href="contact.html">Contact</a>
+        </nav>
+        <div class="footer__social">
+          <a href="https://instagram.com/agenscent" target="_blank" rel="noopener">@agenscent</a>
+          <a href="tel:+97695221374">95221374</a>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p class="footer__address">
+          Little Venice Shopping Mall 1F C-21 &nbsp;·&nbsp; 11:00–20:00 daily
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    /* Sync hidden inputs with toggle selection for form submission */
+    document.addEventListener('DOMContentLoaded', () => {
+      const timeGroup = document.querySelector('[data-name="time"]');
+      const peopleGroup = document.querySelector('[data-name="people"]');
+
+      if (timeGroup) {
+        timeGroup.addEventListener('click', (e) => {
+          if (e.target.classList.contains('toggle-btn')) {
+            document.getElementById('timeValue').value = e.target.dataset.value;
+          }
+        });
+      }
+
+      if (peopleGroup) {
+        peopleGroup.addEventListener('click', (e) => {
+          if (e.target.classList.contains('toggle-btn')) {
+            document.getElementById('peopleValue').value = e.target.dataset.value;
+          }
+        });
+      }
+    });
+    /* occasionGroup removed */
+    </script>
+  <script>
+    /* ---- Slot availability grid ---- */
+    const MAX_SEATS = 8;
+    const slots = [
+      { time: '11:00', takenSeats: 0 },
+      { time: '12:00', takenSeats: 0 },
+      { time: '13:00', takenSeats: 0 },
+      { time: '14:00', takenSeats: 0 },
+      { time: '15:00', takenSeats: 0 },
+      { time: '16:00', takenSeats: 0 },
+      { time: '17:00', takenSeats: 0 },
+      { time: '18:00', takenSeats: 0 },
+      { time: '19:00', takenSeats: 0 },
+    ];
+    let selectedTime = null;
+
+    function getStatusLabel(taken) {
+      const free = MAX_SEATS - taken;
+      if (taken >= MAX_SEATS) return { label: 'Full',           cls: 'status-full' };
+      if (free <= 2)          return { label: free + ' left',   cls: 'status-filling' };
+      return                         { label: 'Available',      cls: 'status-available' };
+    }
+
+    function buildSlots() {
+      const grid = document.getElementById('slotsGrid');
+      grid.innerHTML = '';
+      slots.forEach((slot) => {
+        const isFull = slot.takenSeats >= MAX_SEATS;
+        const status = getStatusLabel(slot.takenSeats);
+        const freeSeats = MAX_SEATS - slot.takenSeats;
+        let dotsHTML = '';
+        for (let d = 0; d < MAX_SEATS; d++) {
+          dotsHTML += `<div class="seat-dot ${d < slot.takenSeats ? 'taken' : ''}"></div>`;
+        }
+        const el = document.createElement('div');
+        el.className = `slot${isFull ? ' slot-full' : ''}`;
+        el.innerHTML = `
+          <div class="slot-time">${slot.time}</div>
+          <div class="slot-status ${status.cls}">${status.label}</div>
+          <div class="seat-dots">${dotsHTML}</div>
+          <div class="slot-seats">${isFull ? 'No seats left' : freeSeats + ' of ' + MAX_SEATS + ' free'}</div>
+        `;
+        if (!isFull) el.addEventListener('click', () => {
+          document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+          el.classList.add('selected');
+          selectedTime = slot.time;
+          document.getElementById('timeValue').value = slot.time;
+        });
+        grid.appendChild(el);
+      });
+    }
+    buildSlots();
+  </script>
+</body>
+</html>
